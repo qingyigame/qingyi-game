@@ -27,3 +27,13 @@ export async function compressImage(file: File): Promise<{ main: Compressed | Fi
     bitmap.close();
   }
 }
+
+/** 头像：缩到最长边 400 像素的 WebP（远小于 1 MB 上限）。 */
+export async function compressAvatar(file: File): Promise<Compressed> {
+  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  try {
+    return await encode(bitmap, COMPRESS.thumbSide, COMPRESS.quality);
+  } finally {
+    bitmap.close();
+  }
+}

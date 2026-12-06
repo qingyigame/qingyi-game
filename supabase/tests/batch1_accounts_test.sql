@@ -61,8 +61,9 @@ select t.fails($$select public.create_my_profile('X', 1::smallint)$$, '昵称太
 -- B 用 A 上传的图片当头像
 select t.fails(format('select public.create_my_profile(%L, null, %L)', '小B',
   (select id from public.media limit 1)), '用别人的图片当头像');
-select public.create_my_profile('小B', 5::smallint);
-select t.ok((select count(*) = 0 from public.media), 'B 看不到 A 的图片记录');
+select public.register_upload('avatar/b1.webp', 'avatar', 'image/webp', 1000);
+select public.create_my_profile('小B', 5::smallint, (select id from public.media where object_key = 'avatar/b1.webp'));
+select t.ok((select count(*) = 1 from public.media), 'B 只看到自己的图片，看不到 A 的');
 select t.ok((select count(*) = 1 from public.user_settings), 'B 只看到自己的设置');
 select t.ok((select birthday = '2000-01-02' and gender is null and location is null
              from public.get_profile((select player_code from public.profiles where nickname = '青衣大A'))),
@@ -76,9 +77,12 @@ select set_config('request.jwt.claims', '{"role":"anon"}', false);
 select t.ok((select count(*) = 2 from (select id, nickname, player_code from public.profiles) x), '游客能看公开资料');
 select t.fails($$select points_balance from public.profiles$$, '游客读非公开字段');
 select t.fails($$select deletion_requested_at from public.profiles$$, '游客读注销状态');
+select t.ok((select count(*) = 1 from public.media where object_key = 'avatar/b1.webp'), '游客能查到已用上的头像路径');
+select t.fails($$select uploader_id from public.media$$, '游客读图片上传人');
 select t.fails($$select * from public.user_settings$$, '游客读设置');
 select t.fails($$select public.create_my_profile('游客', 1::smallint)$$, '游客建资料');
 select t.ok((select count(*) = 0 from public.site_settings), '游客看不到非公开设置');
+select t.ok((select count(*) = 1 from public.media), '游客只看到已用上的公开图片（B 的头像），看不到 A 的聊天图');
 reset role;
 
 -- ---------- 管理员 ----------

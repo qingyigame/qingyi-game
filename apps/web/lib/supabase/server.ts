@@ -1,6 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { supabaseEnv } from "./env";
+import { r2Env } from "@/lib/r2";
+
+export function publicUrl(objectKey: string): string {
+  return `${(r2Env().R2_PUBLIC_BASE_URL ?? "").replace(/\/$/, "")}/${objectKey}`;
+}
 
 /** 服务端组件、Server Action、路由里用：带上当前访客的登录 Cookie。 */
 export async function createClient() {
@@ -23,7 +28,14 @@ export async function createClient() {
 export type CurrentUser = {
   id: string;
   email: string | null;
-  profile: { nickname: string; player_code: string; default_avatar: number | null; avatar_media_id: string | null } | null;
+  profile: {
+    nickname: string;
+    player_code: string;
+    bio: string;
+    default_avatar: number | null;
+    avatar_url: string | null;
+    nickname_changed_at: string | null;
+  } | null;
 };
 
 /** 当前登录用户和他的资料；没登录返回 null。 */
@@ -32,10 +44,26 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
   if (!claims?.sub) return null;
-  const { data: profile } = await supabase
+  const { data: p } = await supabase
     .from("profiles")
-    .select("nickname, player_code, default_avatar, avatar_media_id")
+    .select("nickname, player_code, bio, default_avatar, avatar:media!profiles_avatar_media_id_fkey(object_key)")
     .eq("id", claims.sub)
     .maybeSingle();
-  return { id: claims.sub, email: (claims.email as string | undefined) ?? null, profile: profile ?? null };
+  // nickname_changed_at 不在公开字段里，本人的另外读
+  const { data: own } = p ? await supabase.rpc("get_my_profile_meta") : { data: null };
+  const avatar = (p?.avatar as unknown as { object_key: string } | null) ?? null;
+  return {
+    id: claims.sub,
+    email: (claims.email as string | undefined) ?? null,
+    profile: p
+      ? {
+          nickname: p.nickname,
+          player_code: p.player_code,
+          bio: p.bio,
+          default_avatar: p.default_avatar,
+          avatar_url: avatar ? publicUrl(avatar.object_key) : null,
+          nickname_changed_at: (own as { nickname_changed_at: string | null }[] | null)?.[0]?.nickname_changed_at ?? null,
+        }
+      : null,
+  };
 }

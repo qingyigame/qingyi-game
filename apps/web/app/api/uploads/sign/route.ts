@@ -1,12 +1,17 @@
 import { UPLOAD_RULES, isAllowedImageType, isUploadPurpose } from "@qingyi/shared";
 import { bucketName, newObjectKey, presignPut, r2Env, uploadTestEnabled } from "@/lib/r2";
+import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-// 申请上传链接。
-// TODO(登录接入后)：检查登录、封禁状态、Turnstile；记录到 media 表（数据库设计确认后）。
+// 申请上传链接。登录用户：先在数据库 media 表登记（数据库函数检查登录、封禁、大小、频率），再签发链接。
+// 未登录：只有打开阶段 2 测试开关时可用（不登记）。
+// TODO：发布内容时核对 R2 文件头；Turnstile。
 export async function POST(request: Request) {
-  if (!uploadTestEnabled()) return new Response("Not Found", { status: 404 });
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const loggedIn = Boolean(auth?.claims?.sub);
+  if (!loggedIn && !uploadTestEnabled()) return Response.json({ error: "请先登录" }, { status: 401 });
 
   let body: unknown;
   try {
@@ -30,6 +35,17 @@ export async function POST(request: Request) {
 
   const bucket = bucketName(rule.bucket);
   const key = newObjectKey(purpose, contentType);
+  let mediaId: string | null = null;
+  if (loggedIn) {
+    const { data, error } = await supabase.rpc("register_upload", {
+      p_object_key: key,
+      p_purpose: purpose,
+      p_mime: contentType,
+      p_bytes: size,
+    });
+    if (error) return Response.json({ error: error.message || "登记失败" }, { status: 400 });
+    mediaId = data as string;
+  }
   let uploadUrl: string;
   try {
     uploadUrl = await presignPut({ bucket, key, contentType, contentLength: size });
@@ -41,6 +57,7 @@ export async function POST(request: Request) {
   const publicBase = r2Env().R2_PUBLIC_BASE_URL;
   return Response.json({
     key,
+    mediaId,
     uploadUrl,
     publicUrl: rule.bucket === "public" && publicBase ? `${publicBase.replace(/\/$/, "")}/${key}` : null,
     expiresIn: 300,

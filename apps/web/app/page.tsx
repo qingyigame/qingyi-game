@@ -1,4 +1,5 @@
-import { SITE_NAME, defaultAvatarColor } from "@qingyi/shared";
+import { SITE_NAME } from "@qingyi/shared";
+import { Avatar } from "@/components/avatar";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { signOut } from "@/lib/auth/actions";
@@ -19,10 +20,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         <div className="mt-8">
           {user?.profile ? (
             <div className="flex items-center justify-center gap-3">
-              <span className="inline-block h-10 w-10 rounded-full" style={{ background: defaultAvatarColor(user.profile.default_avatar ?? 1) }} />
+              <Avatar url={user.profile.avatar_url} n={user.profile.default_avatar} />
               <span>
                 {user.profile.nickname} <span className="text-sm text-slate-400">{user.profile.player_code}</span>
               </span>
+              <a href="/settings" className="ml-2 text-sm text-blue-600">设置</a>
               <form action={signOut}>
                 <button className="ml-2 text-sm text-slate-500 underline">退出</button>
               </form>

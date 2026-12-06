@@ -1,8 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
-import { PASSWORD_MIN, validateNickname, DEFAULT_AVATAR_COUNT } from "@qingyi/shared";
+import { BIO_MAX, PASSWORD_MIN, validateNickname, DEFAULT_AVATAR_COUNT } from "@qingyi/shared";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string; ok?: string } | undefined;
@@ -104,4 +105,37 @@ export async function createProfile(_: FormState, form: FormData): Promise<FormS
     return { error: error.message || "出错了，请稍后再试" };
   }
   redirect("/");
+}
+
+export async function updateProfile(_: FormState, form: FormData): Promise<FormState> {
+  const nickname = String(form.get("nickname") ?? "").trim();
+  const bio = String(form.get("bio") ?? "").trim();
+  const bad = validateNickname(nickname);
+  if (bad) return { error: bad };
+  if ([...bio].length > BIO_MAX) return { error: `签名最多 ${BIO_MAX} 个字` };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("update_my_profile", { p_nickname: nickname, p_bio: bio });
+  if (error) {
+    if (error.message.includes("昵称已被使用")) return { error: "这个昵称已经有人用了，换一个吧" };
+    return { error: error.message || "保存失败" };
+  }
+  revalidatePath("/", "layout");
+  return { ok: "已保存" };
+}
+
+export async function setAvatar(mediaId: string): Promise<FormState> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("update_my_profile", { p_avatar_media_id: mediaId });
+  if (error) return { error: error.message || "头像保存失败" };
+  revalidatePath("/", "layout");
+  return { ok: "头像已更新" };
+}
+
+export async function setDefaultAvatar(n: number): Promise<FormState> {
+  if (!Number.isInteger(n) || n < 1 || n > DEFAULT_AVATAR_COUNT) return { error: "头像无效" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("update_my_profile", { p_default_avatar: n });
+  if (error) return { error: error.message || "头像保存失败" };
+  revalidatePath("/", "layout");
+  return { ok: "头像已更新" };
 }
