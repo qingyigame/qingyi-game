@@ -39,6 +39,9 @@ export default defineConfig({
       // Supabase 项目地址和 Publishable key：本来就公开给浏览器用，可以写在代码里。
       // 绝不能把 Secret key 写在这里。
       SUPABASE_URL: bindings.text("https://pmgzjopopgdluqopgyuw.supabase.co"),
+      // Cloudflare Turnstile 人机验证的 Site Key（公开值）。改成空字符串 = 关闭。
+      // Secret Key 不放这里，填在 Supabase 后台 Authentication → Attack Protection。
+      TURNSTILE_SITE_KEY: bindings.text("0x4AAAAAAGi8mk1sPFOdSfJG"),
       SUPABASE_PUBLISHABLE_KEY: bindings.text("sb_publishable_y17QK3bIc-eSd1XleVvWaw_Ach3QvpN"),
       R2_PRIVATE_BUCKET: bindings.text("qingyi-private"),
     },
