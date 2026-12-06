@@ -1,3 +1,4 @@
+import { turnstileSiteKey } from "@/lib/turnstile";
 import { AuthCard } from "@/components/auth-ui";
 import { LoginForm } from "@/components/auth-forms";
 
@@ -8,7 +9,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <AuthCard title="登录">
       {sp.verified && <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">邮箱已验证，请登录。</p>}
-      <LoginForm next={sp.next ?? "/"} />
+      <LoginForm next={sp.next ?? "/"} siteKey={turnstileSiteKey()} />
     </AuthCard>
   );
 }

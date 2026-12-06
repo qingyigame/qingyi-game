@@ -21,8 +21,14 @@ function safeNext(v: FormDataEntryValue | null, fallback = "/"): string {
   return s.startsWith("/") && !s.startsWith("//") ? s : fallback;
 }
 
+function captcha(form: FormData): string | undefined {
+  const t = form.get("captcha");
+  return typeof t === "string" && t ? t : undefined;
+}
+
 function authError(message: string): string {
   const m = message.toLowerCase();
+  if (m.includes("captcha")) return "人机验证没通过，请重新验证后再试";
   if (m.includes("invalid login credentials")) return "邮箱或密码不正确";
   if (m.includes("email not confirmed")) return "邮箱还没验证，请先点击验证邮件里的链接";
   if (m.includes("rate limit") || m.includes("too many")) return "操作太频繁，请稍后再试";
@@ -41,7 +47,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   const { error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${await siteOrigin()}/auth/callback?next=/onboarding` },
+    options: { emailRedirectTo: `${await siteOrigin()}/auth/callback?next=/onboarding`, captchaToken: captcha(form) },
   });
   if (error) return { error: authError(error.message) };
   redirect(`/register/check-email?email=${encodeURIComponent(email)}`);
@@ -52,6 +58,7 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   const { data, error } = await supabase.auth.signInWithPassword({
     email: String(form.get("email") ?? "").trim(),
     password: String(form.get("password") ?? ""),
+    options: { captchaToken: captcha(form) },
   });
   if (error || !data.user) return { error: authError(error?.message ?? "") };
 
@@ -74,7 +81,9 @@ export async function requestPasswordReset(_: FormState, form: FormData): Promis
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(String(form.get("email") ?? "").trim(), {
     redirectTo: `${await siteOrigin()}/auth/callback?next=/reset-password`,
+    captchaToken: captcha(form),
   });
+  if (error && error.message.toLowerCase().includes("captcha")) return { error: authError(error.message) };
   if (error && error.message.toLowerCase().includes("rate")) return { error: "操作太频繁，请稍后再试" };
   // 不论邮箱是否注册过都给同样提示，防止被人用来探测邮箱
   return { ok: "如果这个邮箱注册过，重置密码的邮件已经发出，请查收（也看看垃圾邮件）。" };

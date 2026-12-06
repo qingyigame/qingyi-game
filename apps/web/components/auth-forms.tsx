@@ -4,8 +4,9 @@ import { useActionState, useState } from "react";
 import { DEFAULT_AVATAR_COUNT, NICKNAME_MAX, PASSWORD_MIN, defaultAvatarColor } from "@qingyi/shared";
 import { createProfile, requestPasswordReset, resetPassword, signIn, signUp } from "@/lib/auth/actions";
 import { Field, Message, Submit } from "./auth-ui";
+import { Turnstile } from "./turnstile";
 
-export function LoginForm({ next }: { next: string }) {
+export function LoginForm({ next, siteKey }: { next: string; siteKey: string }) {
   const [state, action] = useActionState(signIn, undefined);
   return (
     <form action={action}>
@@ -13,6 +14,7 @@ export function LoginForm({ next }: { next: string }) {
       <input type="hidden" name="next" value={next} />
       <Field label="邮箱" name="email" type="email" autoComplete="email" required />
       <Field label="密码" name="password" type="password" autoComplete="current-password" required />
+      <Turnstile siteKey={siteKey} resetKey={state} />
       <Submit>登录</Submit>
       <div className="mt-4 flex justify-between text-sm">
         <a href="/register" className="text-blue-600">注册新账号</a>
@@ -22,7 +24,7 @@ export function LoginForm({ next }: { next: string }) {
   );
 }
 
-export function RegisterForm() {
+export function RegisterForm({ siteKey }: { siteKey: string }) {
   const [state, action] = useActionState(signUp, undefined);
   return (
     <form action={action}>
@@ -30,6 +32,7 @@ export function RegisterForm() {
       <Field label="邮箱" name="email" type="email" autoComplete="email" required />
       <Field label={`密码（至少 ${PASSWORD_MIN} 位）`} name="password" type="password" minLength={PASSWORD_MIN} autoComplete="new-password" required />
       <Field label="再输入一次密码" name="password2" type="password" minLength={PASSWORD_MIN} autoComplete="new-password" required />
+      <Turnstile siteKey={siteKey} resetKey={state} />
       <Submit>注册</Submit>
       <p className="mt-4 text-center text-sm text-slate-500">
         已有账号？<a href="/login" className="text-blue-600">去登录</a>
@@ -38,12 +41,13 @@ export function RegisterForm() {
   );
 }
 
-export function ForgotForm() {
+export function ForgotForm({ siteKey }: { siteKey: string }) {
   const [state, action] = useActionState(requestPasswordReset, undefined);
   return (
     <form action={action}>
       <Message state={state} />
       <Field label="注册时用的邮箱" name="email" type="email" autoComplete="email" required />
+      <Turnstile siteKey={siteKey} resetKey={state} />
       <Submit>发送重置邮件</Submit>
     </form>
   );
