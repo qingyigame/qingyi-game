@@ -31,8 +31,8 @@ export default defineConfig({
       R2_ACCOUNT_ID: bindings.secret(),
       R2_ACCESS_KEY_ID: bindings.secret(),
       R2_SECRET_ACCESS_KEY: bindings.secret(),
-      // 公开桶访问地址（开通 R2 公开访问后填写，例如 https://pub-xxx.r2.dev）。
-      R2_PUBLIC_BASE_URL: bindings.text(""),
+      // 公开桶访问地址。目前是 R2 自带的测试地址，正式上线换成自己的域名。
+      R2_PUBLIC_BASE_URL: bindings.text("https://pub-e0e15ac9630447c093150ec2aa68a30e.r2.dev"),
       // 阶段 2 上传测试开关：设为 1 才开放 /dev/upload 和上传接口。
       UPLOAD_TEST_ENABLED: bindings.secret(),
       R2_PUBLIC_BUCKET: bindings.text("qingyi-public"),
