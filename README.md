@@ -62,10 +62,10 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres bash scripts/d
 把迁移推到线上 Supabase（Windows PowerShell，在项目根目录）：
 
 ```powershell
-npx supabase login                               # 浏览器里授权
-npx supabase link --project-ref <项目编号>        # 编号在 Supabase 网址 /project/ 后面；会要求输入数据库密码
-npx supabase db push --dry-run                    # 先看会执行哪些迁移
-npx supabase db push                              # 真正执行
+npx supabase login                               # 浏览器里授权，把网页上的验证码粘贴回终端
+npx supabase link <项目编号>                      # 编号可用 npx supabase projects list 查（REFERENCE ID）
+npx supabase db push --remote --dry-run           # 先看会执行哪些迁移（不加 --remote 会连本机）
+npx supabase db push --remote                     # 真正执行，提示时输入 Y
 ```
 
 ## 本地运行（Windows）

@@ -36,6 +36,10 @@ export default defineConfig({
       // 阶段 2 上传测试开关：设为 1 才开放 /dev/upload 和上传接口。
       UPLOAD_TEST_ENABLED: bindings.secret(),
       R2_PUBLIC_BUCKET: bindings.text("qingyi-public"),
+      // Supabase 项目地址和 Publishable key：本来就公开给浏览器用，可以写在代码里。
+      // 绝不能把 Secret key 写在这里。
+      SUPABASE_URL: bindings.text("https://pmgzjopopgdluqopgyuw.supabase.co"),
+      SUPABASE_PUBLISHABLE_KEY: bindings.text("sb_publishable_y17QK3bIc-eSd1XleVvWaw_Ach3QvpN"),
       R2_PRIVATE_BUCKET: bindings.text("qingyi-private"),
     },
   }),
