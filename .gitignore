@@ -1,0 +1,29 @@
+# 依赖与构建产物
+node_modules/
+dist/
+.next/
+.vinext/
+.cloudflare/
+next-env.d.ts
+*.tsbuildinfo
+
+# 密钥与环境变量（开发规则：禁止提交）
+.env
+.env.*
+!.env.example
+.dev.vars*
+
+# 数据库导出、备份、表格（开发规则：禁止提交）
+*.sql.gz
+*.dump
+*.backup
+*.bak
+*.csv
+backups/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
