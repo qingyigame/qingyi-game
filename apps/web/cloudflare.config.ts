@@ -27,6 +27,16 @@ export default defineConfig({
     env: {
       ...cache.env,
       ASSETS: bindings.assets(),
+      // 图片上传（R2 的 S3 兼容接口）。值用 `cf` 设置为加密变量，不写进代码。
+      R2_ACCOUNT_ID: bindings.secret(),
+      R2_ACCESS_KEY_ID: bindings.secret(),
+      R2_SECRET_ACCESS_KEY: bindings.secret(),
+      // 公开桶访问地址。目前是 R2 自带的测试地址，正式上线换成自己的域名。
+      R2_PUBLIC_BASE_URL: bindings.text("https://pub-e0e15ac9630447c093150ec2aa68a30e.r2.dev"),
+      // 阶段 2 上传测试开关：设为 1 才开放 /dev/upload 和上传接口。
+      UPLOAD_TEST_ENABLED: bindings.secret(),
+      R2_PUBLIC_BUCKET: bindings.text("qingyi-public"),
+      R2_PRIVATE_BUCKET: bindings.text("qingyi-private"),
     },
   }),
 });

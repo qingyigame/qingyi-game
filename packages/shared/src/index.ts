@@ -2,5 +2,4 @@
 
 export const SITE_NAME = "青衣游戏";
 
-/** 每个帖子最多可上传的图片数（PRD 已确认） */
-export const MAX_IMAGES_PER_POST = 9;
+export * from "./uploads";
