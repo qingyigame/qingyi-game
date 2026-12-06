@@ -2,6 +2,7 @@
 
 ## 未发布
 
+- 数据库第 1 批（用户与账号，9 张表）：玩家资料、个人设置、禁言封禁状态、处罚记录、管理员、后台日志、图片登记、系统设置、搜索历史；全部开启 RLS，公开资料只开放白名单字段，写入只能走数据库函数；附权限测试 `supabase/tests/batch1_accounts_test.sql` 和 CI 数据库测试任务。
 - 图片上传管道（阶段 2）：共用上传规则（头像 1 MB、帖子 5 MB×9、聊天/客服 5 MB、游戏图 10 MB）、文件头识别、R2 限时上传链接接口 `/api/uploads/sign`、浏览器端 WebP 压缩、测试页 `/dev/upload`（只在 `UPLOAD_TEST_ENABLED=1` 时开放）。
 - `typecheck` 先运行 `cf workers types` 生成 Worker 类型。
 
