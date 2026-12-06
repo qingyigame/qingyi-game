@@ -1,0 +1,16 @@
+{
+  "name": "qingyi-game",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter web dev",
+    "dev:admin": "pnpm --filter admin dev",
+    "build": "pnpm --filter \"./apps/**\" build",
+    "typecheck": "pnpm -r typecheck",
+    "deploy:web": "pnpm --filter web run deploy",
+    "deploy:admin": "pnpm --filter admin run deploy"
+  }
+}
