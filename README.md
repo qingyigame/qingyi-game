@@ -53,7 +53,7 @@
 需要 Node.js 26 和 pnpm。第一次运行：
 
 ```powershell
-corepack enable
+npm install -g pnpm@10.28.0
 pnpm install
 pnpm dev:web      # 前台：浏览器打开终端里显示的地址
 pnpm dev:admin    # 后台
