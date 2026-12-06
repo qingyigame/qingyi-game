@@ -46,7 +46,27 @@
 | `apps/admin` | 管理后台（Worker 名 `qingyi-admin`，独立域名） |
 | `packages/shared` | 前后台共用的常量和工具 |
 
-数据库迁移（`supabase/migrations`）等详细数据库设计确认后再加入。
+| `supabase/migrations` | 数据库迁移文件（唯一的改库入口，禁止在网页里手工建表） |
+| `supabase/tests` | 数据库权限测试 |
+
+## 数据库
+
+设计文档：《青衣游戏 详细数据库设计 v1》（2026-12-07 确认），共 57 张表分 7 批建。
+
+本地或 CI 跑数据库测试（需要一个**空的**测试库，绝不能指向线上）：
+
+```bash
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres bash scripts/db-test.sh
+```
+
+把迁移推到线上 Supabase（Windows PowerShell，在项目根目录）：
+
+```powershell
+npx supabase login                               # 浏览器里授权
+npx supabase link --project-ref <项目编号>        # 编号在 Supabase 网址 /project/ 后面；会要求输入数据库密码
+npx supabase db push --dry-run                    # 先看会执行哪些迁移
+npx supabase db push                              # 真正执行
+```
 
 ## 本地运行（Windows）
 
