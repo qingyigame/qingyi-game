@@ -29,6 +29,6 @@
     "build": "vite build",
     "start": "vite preview",
     "deploy": "vinext-cloudflare deploy",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "cf workers types && tsc --noEmit"
   }
 }
