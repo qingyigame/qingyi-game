@@ -17,13 +17,12 @@ export default async function NewGamePage({ searchParams }: { searchParams: Prom
         <Notice error={sp.error} />
         <Input label="游戏名" name="name" maxLength={GAME_NAME_MAX} required />
         <Input
-          label="网址英文名"
+          label="网址英文名（选填）"
           name="slug"
           maxLength={GAME_SLUG_MAX}
           pattern={GAME_SLUG_PATTERN}
-          placeholder="qingyun-jian"
-          hint="用在游戏页面网址里，例如 /games/qingyun-jian。只能用小写英文、数字和短横线。"
-          required
+          placeholder="例如 qingyun-jian（可不填）"
+          hint="游戏页面网址的最后一段，例如填 qingyun-jian，玩家看到的网址就是 …/games/qingyun-jian。只能用小写英文、数字和短横线，一般用游戏名拼音。不填会自动生成，之后可以改。"
         />
         <p className="mb-4 text-sm text-slate-500">创建后是草稿，同时会自动建好「游戏名 + 运营组」官方账号。下一步补充图片和资料再上架。</p>
         <SubmitButton>创建草稿</SubmitButton>
