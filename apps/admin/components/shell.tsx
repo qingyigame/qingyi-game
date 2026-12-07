@@ -1,5 +1,6 @@
 import { SITE_NAME } from "@qingyi/shared";
 import { signOut } from "@/lib/actions";
+import { SupportPresence } from "./support-presence";
 
 const NAV = [
   { href: "/", label: "首页" },
@@ -8,6 +9,8 @@ const NAV = [
   { href: "/posts", label: "帖子" },
   { href: "/reports", label: "举报" },
   { href: "/notifications", label: "通知" },
+  { href: "/support", label: "客服" },
+  { href: "/tickets", label: "工单" },
 ];
 
 /** 后台页面外框：顶部导航 + 管理员信息 */
@@ -19,7 +22,7 @@ export function Shell({ me, active, children }: {
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <header className="bg-white shadow-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3">
           <div className="flex items-center gap-6">
             <span className="font-semibold">{SITE_NAME} · 管理后台</span>
             <nav className="flex gap-1 text-sm">
@@ -35,6 +38,7 @@ export function Shell({ me, active, children }: {
             </nav>
           </div>
           <div className="flex items-center gap-4 text-sm">
+            <SupportPresence />
             <span className="text-slate-600">{me.displayName}</span>
             <form action={signOut}>
               <button className="rounded-lg border border-slate-300 px-3 py-1 hover:bg-slate-50">退出</button>
