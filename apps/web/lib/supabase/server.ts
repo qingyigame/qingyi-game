@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { supabaseEnv } from "./env";
@@ -38,8 +39,8 @@ export type CurrentUser = {
   } | null;
 };
 
-/** 当前登录用户和他的资料；没登录返回 null。 */
-export async function getCurrentUser(): Promise<CurrentUser | null> {
+/** 当前登录用户和他的资料；没登录返回 null。同一次请求里只查一次。 */
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
@@ -66,4 +67,4 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
         }
       : null,
   };
-}
+});
