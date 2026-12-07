@@ -90,6 +90,7 @@ set role authenticated;
 select t.login('00000000-0000-0000-0000-00000000000f', 'aal1');
 select t.fails($$select public.admin_set_setting('site.open', 'true', true)$$, '管理员未完成两步验证');
 select t.ok((select count(*) = 0 from public.admin_users), '未完成两步验证看不到管理员表');
+select t.ok(public.am_i_admin(), '输完密码就能知道自己是管理员');
 select t.fails($$select public.create_my_profile('管理员玩家', 1::smallint)$$, '管理员建玩家资料');
 select t.login('00000000-0000-0000-0000-00000000000f', 'aal2');
 select public.admin_set_setting('site.registration_open', 'false', true);

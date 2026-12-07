@@ -1,15 +1,26 @@
 import { SITE_NAME } from "@qingyi/shared";
+import { requireAdmin } from "@/lib/supabase";
+import { signOut } from "@/lib/actions";
 
-// 阶段 2 占位页：登录、TOTP 和 Cloudflare Access 在后续阶段接入。
 export const dynamic = "force-dynamic";
 
-export default function AdminHome() {
+export default async function AdminHome() {
+  const me = await requireAdmin();
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-6 text-slate-900">
-      <div className="text-center">
-        <h1 className="text-3xl font-semibold">{SITE_NAME} · 管理后台</h1>
-        <p className="mt-3 text-slate-600">后台框架已就绪，登录功能将在后续阶段接入。</p>
-      </div>
-    </main>
+    <div className="min-h-screen bg-slate-100 text-slate-900">
+      <header className="flex items-center justify-between bg-white px-6 py-3 shadow-sm">
+        <span className="font-semibold">{SITE_NAME} · 管理后台</span>
+        <div className="flex items-center gap-4 text-sm">
+          <span className="text-slate-600">{me.displayName}（{me.email}）</span>
+          <form action={signOut}>
+            <button className="rounded-lg border border-slate-300 px-3 py-1 hover:bg-slate-50">退出</button>
+          </form>
+        </div>
+      </header>
+      <main className="mx-auto max-w-3xl px-6 py-10">
+        <h1 className="text-2xl font-semibold">欢迎，{me.displayName}</h1>
+        <p className="mt-3 text-slate-600">已通过两步验证。游戏管理、用户管理、举报处理等功能会在后续阶段陆续加入。</p>
+      </main>
+    </div>
   );
 }
