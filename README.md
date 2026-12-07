@@ -103,6 +103,24 @@ pnpm deploy:admin
 
 两个 Worker 都配置了区域提示 `aws:ap-southeast-1`（靠近 Supabase）并开启了 Workers Logs 和 Traces。
 
+## 管理员账号
+
+后台登录 = 邮箱密码 + Turnstile + 手机验证器 App 的 6 位验证码（两步验证）。只有登记在 `admin_users` 表里、没被停用的账号能进；管理员账号不能登录前台。
+
+新增管理员：
+
+1. Supabase 后台 → Authentication → Users → Add user → Create new user，填邮箱和强密码，勾选 Auto Confirm User。
+2. SQL Editor 里运行（改成自己的邮箱和显示名）：
+
+   ```sql
+   insert into public.admin_users (user_id, display_name)
+   select id, '站长' from auth.users where email = 'admin@example.com';
+   ```
+
+3. 打开后台登录，第一次会让你用验证器 App 扫码绑定。
+
+停用管理员：`update public.admin_users set disabled_at = now() where user_id = '...';`
+
 ## 开发规则
 
 见架构文档「开发规则」一节。要点：每个功能一个分支和 PR；不提交 `.env`、数据库导出和备份；数据库只通过迁移文件变更；变更记录写在 `CHANGELOG.md`。

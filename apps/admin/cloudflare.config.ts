@@ -20,6 +20,11 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
+      // 和前台同一个 Supabase 项目。地址和 Publishable key 是公开值；Secret key 绝不能放这里。
+      SUPABASE_URL: bindings.text("https://pmgzjopopgdluqopgyuw.supabase.co"),
+      SUPABASE_PUBLISHABLE_KEY: bindings.text("sb_publishable_y17QK3bIc-eSd1XleVvWaw_Ach3QvpN"),
+      // 和前台共用一个 Turnstile 组件；需在 Cloudflare 里把后台域名加进它的主机名列表。
+      TURNSTILE_SITE_KEY: bindings.text("0x4AAAAAAGi8mk1sPFOdSfJG"),
     },
   }),
 });

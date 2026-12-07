@@ -67,6 +67,11 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
     await supabase.auth.signOut();
     return { error: "账号已被封禁。如需申诉，请联系客服。" };
   }
+  const { data: isAdmin } = await supabase.rpc("am_i_admin");
+  if (isAdmin) {
+    await supabase.auth.signOut();
+    return { error: "管理员账号不能登录前台，请到管理后台登录。" };
+  }
   const { data: profile } = await supabase.from("profiles").select("id").eq("id", data.user.id).maybeSingle();
   redirect(profile ? safeNext(form.get("next")) : "/onboarding");
 }
