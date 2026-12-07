@@ -18,3 +18,9 @@
     color: inherit;
   }
 }
+
+/* 游戏专属页背景缓慢放大（只在没开「减少动态效果」时用，见 motion-safe:） */
+@keyframes landing-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}

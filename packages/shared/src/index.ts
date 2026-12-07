@@ -6,3 +6,5 @@ export * from "./uploads";
 export * from "./profile";
 export * from "./games";
 export * from "./forum";
+export * from "./landing";
+export * from "./notice";

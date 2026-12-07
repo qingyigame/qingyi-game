@@ -33,7 +33,7 @@ export default async function FindGames({ searchParams }: { searchParams: Promis
 
   const supabase = await createClient();
   const [{ data: activities }, groups, list] = await Promise.all([
-    supabase.from("activities").select("id, title, link_url").order("sort").order("id", { ascending: false }).limit(5),
+    supabase.from("activities").select("id, title, link_url").is("game_id", null).order("sort").order("id", { ascending: false }).limit(5),
     tab === "category" ? listTagGroups() : Promise.resolve([]),
     tab === "featured" ? listGames({ mode: "featured", limit: 50 })
       : tab === "today" ? listGames({ mode: "today", limit: 50 })
