@@ -2,15 +2,24 @@
 import { UPLOAD_RULES } from "@qingyi/shared";
 import { compressImage } from "@/lib/image-compress";
 
-export async function uploadPostImage(file: File): Promise<{ id: string; url: string }> {
+export function uploadPostImage(file: File) {
+  return uploadImage(file, "post");
+}
+
+/** 聊天图片放私有桶，预览用本地地址，显示时走 /api/chat-media/<id> */
+export function uploadChatImage(file: File) {
+  return uploadImage(file, "chat");
+}
+
+async function uploadImage(file: File, purpose: "post" | "chat"): Promise<{ id: string; url: string }> {
   const { main } = await compressImage(file);
   const blob = main instanceof File ? main : main.blob;
   const type = main instanceof File ? main.type : "image/webp";
-  if (blob.size > UPLOAD_RULES.post.maxBytes) throw new Error("图片不能超过 5 MB");
+  if (blob.size > UPLOAD_RULES[purpose].maxBytes) throw new Error("图片不能超过 5 MB");
   const res = await fetch("/api/uploads/sign", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ purpose: "post", contentType: type, size: blob.size }),
+    body: JSON.stringify({ purpose, contentType: type, size: blob.size }),
   });
   const sign = (await res.json()) as { error?: string; uploadUrl: string; mediaId: string | null; publicUrl: string | null };
   if (!res.ok || !sign.mediaId) throw new Error(sign.error ?? "申请上传失败");
