@@ -167,14 +167,14 @@ select t.ok((select author ->> 'type' = 'official' from public.list_comments(t.v
 -- ---------- 热度、下架、未登录 ----------
 reset role;
 select private.recompute_hot_scores();
-select t.ok((select count(*) = 2 from public.posts where hot_score > 0), '热度重算');
+select t.ok((select count(*) = 2 from public.posts where hot_score > 0 and game_id = t.v('g')::bigint), '热度重算');
 set role authenticated;
 select t.login('00000000-0000-0000-0000-0000000000e1');
-select t.ok((select count(*) = 2 from public.list_posts(null, 'hot')), '综合列表');
+select t.ok((select count(*) = 2 from public.list_posts(null, 'hot') where game_id = t.v('g')::bigint), '综合列表');
 select t.login('00000000-0000-0000-0000-00000000000f', 'aal2');
 select public.admin_set_game_status(t.v('g')::bigint, 'unpublished');
 select t.login('00000000-0000-0000-0000-0000000000e1');
-select t.ok((select count(*) = 0 from public.list_posts(null, 'hot')), '下架游戏不在全站列表');
+select t.ok((select count(*) = 0 from public.list_posts(null, 'hot') where game_id = t.v('g')::bigint), '下架游戏不在全站列表');
 select t.ok((select count(*) = 2 from public.list_posts(t.v('g')::bigint, 'hot')), '下架游戏论坛仍可浏览');
 select t.fails(format($$select public.create_post(%s, 'general', '只读', '')$$, t.v('g')), '下架游戏不能发帖');
 select t.fails(format($$select public.create_comment(%s, '只读')$$, t.v('p2')), '下架游戏不能评论');

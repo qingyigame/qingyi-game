@@ -175,7 +175,7 @@ export default async function Messages({ searchParams }: {
                 : n.actor?.player_code ? `/u/${n.actor.player_code}` : null;
               return (
                 <li key={n.id} className={`flex gap-3 p-4 ${n.is_read ? "" : "bg-blue-50/40"}`}>
-                  <a href={n.actor?.player_code ? `/u/${n.actor.player_code}` : "#"} className="shrink-0">
+                  <a href={n.actor?.player_code ? `/u/${n.actor.player_code}` : n.actor?.type === "official" && n.actor.id ? `/o/${n.actor.id}` : "#"} className="shrink-0">
                     <Avatar url={authorAvatar(n.actor)} n={n.actor?.default_avatar ?? 1} size={40} />
                   </a>
                   <div className="min-w-0 flex-1">

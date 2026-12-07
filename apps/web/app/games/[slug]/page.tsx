@@ -43,10 +43,11 @@ export default async function GamePage({ params, searchParams }: {
   const readOnly = g.status === "unpublished";
 
   const ids = [g.icon_media_id, g.cover_media_id, ...g.banner_media_ids, ...g.screenshot_media_ids].filter(Boolean) as string[];
-  const [{ data: media }, { data: tags }, user] = await Promise.all([
+  const [{ data: media }, { data: tags }, user, { data: official }] = await Promise.all([
     ids.length ? supabase.from("media").select("id, object_key").in("id", ids) : Promise.resolve({ data: [] as { id: string; object_key: string }[] }),
     supabase.from("game_tags").select("tags(name, is_active, sort)").eq("game_id", g.id),
     getCurrentUser(),
+    supabase.from("official_accounts").select("id, name").eq("game_id", g.id).maybeSingle(),
   ]);
   const url = new Map((media ?? []).map((m) => [m.id, publicUrl(m.object_key)]));
   const banners = (g.banner_media_ids as string[]).map((i) => url.get(i)).filter(Boolean) as string[];
@@ -124,6 +125,11 @@ export default async function GamePage({ params, searchParams }: {
           </div>
           <div className="min-w-0 flex-1">
             <h1 className="text-xl font-bold md:text-2xl">{g.name}</h1>
+            {official && (
+              <a href={`/o/${official.id}`} className="mt-0.5 inline-flex items-center gap-1 text-xs text-blue-600 hover:underline">
+                <span className="rounded bg-blue-600 px-1 text-white">官方</span>{official.name}
+              </a>
+            )}
             <div className="mt-1 flex flex-wrap gap-1">
               {tagNames.map((t) => <span key={t} className="rounded bg-blue-50 px-1.5 py-0.5 text-xs text-blue-700">{t}</span>)}
             </div>
