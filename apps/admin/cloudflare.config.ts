@@ -20,6 +20,9 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
+      // 游戏图片直接由后台 Worker 写入公开桶（R2 绑定，不需要密钥）。
+      PUBLIC_BUCKET: bindings.r2({ name: "qingyi-public" }),
+      R2_PUBLIC_BASE_URL: bindings.text("https://pub-e0e15ac9630447c093150ec2aa68a30e.r2.dev"),
       // 和前台同一个 Supabase 项目。地址和 Publishable key 是公开值；Secret key 绝不能放这里。
       SUPABASE_URL: bindings.text("https://pmgzjopopgdluqopgyuw.supabase.co"),
       SUPABASE_PUBLISHABLE_KEY: bindings.text("sb_publishable_y17QK3bIc-eSd1XleVvWaw_Ach3QvpN"),
