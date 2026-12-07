@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient, getCurrentUser, publicUrl } from "@/lib/supabase/server";
 import { relationAction, respondFriendRequest, sendFriendRequest } from "@/lib/social-actions";
+import { openDm } from "@/lib/chat-actions";
 import { SiteShell } from "@/components/site-shell";
 import { Avatar } from "@/components/avatar";
 
@@ -117,6 +118,12 @@ export default async function UserPage({ params, searchParams }: {
                 <span className="text-sm text-slate-400">对方已把你拉黑</span>
               ) : (
                 <>
+                  {rel.is_friend && (
+                    <form action={openDm}>
+                      <input type="hidden" name="code" value={code} />
+                      <button className={`${btn} bg-blue-600 text-white hover:bg-blue-700`}>发私信</button>
+                    </form>
+                  )}
                   {rel.is_friend ? (
                     <Op code={code} op="remove_friend" label="解除好友" cls="bg-slate-100 text-slate-700" />
                   ) : rel.i_follow ? (
