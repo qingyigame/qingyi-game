@@ -37,7 +37,8 @@ function dbError(e: { message?: string } | null): string {
 export async function createGame(form: FormData) {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("admin_create_game", {
-    p_data: { slug: str(form, "slug").toLowerCase(), name: str(form, "name") },
+    // 网址英文名可以不填：自动生成一个，例如 game-m4x7k2，之后随时可以改
+    p_data: { slug: str(form, "slug").toLowerCase() || `game-${Date.now().toString(36)}`, name: str(form, "name") },
   });
   if (error) back("/games/new", { error: dbError(error) });
   redirect(`/games/${data}?ok=${encodeURIComponent("已创建草稿，补充资料后即可上架")}`);
