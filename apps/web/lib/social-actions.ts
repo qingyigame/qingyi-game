@@ -78,3 +78,14 @@ export async function savePrivacy(form: FormData) {
   if (error) back("/settings", { error: error.message || "保存失败" });
   redirect("/settings?ok=" + encodeURIComponent("隐私与通知设置已保存") + "#privacy");
 }
+
+/** 关注 / 取消关注官方账号（Q14：可关注，不可私信） */
+export async function officialFollow(form: FormData) {
+  const id = Number(form.get("id"));
+  const op = String(form.get("op"));
+  const page = `/o/${id}`;
+  const supabase = await client(page);
+  const { error } = await supabase.rpc(op === "unfollow" ? "unfollow" : "follow", { p_player_code: null, p_official_id: id });
+  if (error) back(page, { error: error.message || "操作失败" });
+  redirect(page);
+}

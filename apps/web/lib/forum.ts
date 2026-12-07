@@ -4,7 +4,7 @@ import { createClient, publicUrl } from "@/lib/supabase/server";
 /** 作者：玩家或官方账号（数据库 private.author_json） */
 export type Author = {
   type: "user" | "official";
-  id?: string;
+  id?: string | number;
   name: string;
   player_code?: string;
   avatar_key: string | null;

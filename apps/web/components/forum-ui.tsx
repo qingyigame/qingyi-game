@@ -12,6 +12,8 @@ export function AuthorLine({ author, at, edited, size = 32, extra, link = true }
       <Avatar url={authorAvatar(author)} n={author?.default_avatar ?? 1} size={size} />
       {link && author?.type === "user" && author.player_code && author.name !== "已注销用户" ? (
         <a href={`/u/${author.player_code}`} className="font-medium text-slate-800 hover:text-blue-600">{author.name}</a>
+      ) : link && author?.type === "official" && author.id ? (
+        <a href={`/o/${author.id}`} className="font-medium text-slate-800 hover:text-blue-600">{author.name}</a>
       ) : (
         <span className="font-medium text-slate-800">{author?.name ?? "已注销用户"}</span>
       )}
