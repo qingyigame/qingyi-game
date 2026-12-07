@@ -1,5 +1,6 @@
 import { SITE_NAME } from "@qingyi/shared";
 import { getCurrentUser } from "@/lib/supabase/server";
+import { getUnreadCounts } from "@/lib/social";
 import { Avatar } from "./avatar";
 import { SearchBox } from "./search-box";
 
@@ -14,6 +15,11 @@ const NAV = [
 /** 前台页面外框：顶部（logo、搜索、头像）+ 手机底部五项导航 */
 export async function SiteShell({ active, search = "", children }: { active: string; search?: string; children: React.ReactNode }) {
   const user = await getCurrentUser();
+  const unread = user?.profile ? await getUnreadCounts() : null;
+  const badge = unread ? unread.reply + unread.like + unread.friend + unread.system : 0;
+  const dot = (href: string) => href === "/messages" && badge > 0 && (
+    <span className="absolute -right-1.5 -top-1 min-w-4 rounded-full bg-red-500 px-1 text-center text-[10px] leading-4 text-white">{badge > 99 ? "99+" : badge}</span>
+  );
   return (
     <div className="min-h-screen bg-slate-50 pb-20 text-slate-900 md:pb-0">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
@@ -23,7 +29,7 @@ export async function SiteShell({ active, search = "", children }: { active: str
             {NAV.slice(0, 4).map((n) => (
               <a key={n.href} href={n.href}
                 className={`rounded-lg px-3 py-1.5 text-sm ${active === n.href ? "bg-blue-50 font-medium text-blue-700" : "text-slate-600 hover:bg-slate-100"}`}>
-                {n.label}
+                <span className="relative">{n.label}{dot(n.href)}</span>
               </a>
             ))}
           </nav>
@@ -41,7 +47,7 @@ export async function SiteShell({ active, search = "", children }: { active: str
       <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-slate-200 bg-white md:hidden">
         {NAV.map((n) => (
           <a key={n.href} href={n.href} className={`flex flex-col items-center py-2 text-xs ${active === n.href ? "text-blue-600" : "text-slate-500"}`}>
-            <span className="text-lg leading-none">{n.icon}</span>
+            <span className="relative text-lg leading-none">{n.icon}{dot(n.href)}</span>
             <span className="mt-1">{n.label}</span>
           </a>
         ))}

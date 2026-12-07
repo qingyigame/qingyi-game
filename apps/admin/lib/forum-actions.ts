@@ -65,3 +65,25 @@ export async function officialComment(form: FormData) {
   if (error) back(to, { error: error.message || "回复失败" });
   back(to, { ok: "已用官方账号回复" });
 }
+
+/** 发系统通知：玩家 ID 留空 = 全站；发布时间留空 = 立即 */
+export async function sendSystemNotification(form: FormData) {
+  const codes = str(form, "codes").split(/[\s,，、]+/).map((s) => s.trim().toUpperCase()).filter(Boolean);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_send_system_notification", {
+    p_title: str(form, "title"),
+    p_body: String(form.get("body") ?? "").replace(/\r\n/g, "\n").trim(),
+    p_player_codes: codes.length ? codes : null,
+    p_publish_at: fromBeijingInput(form.get("publish_at")),
+    p_media_id: null,
+  });
+  if (error) back("/notifications", { error: error.message || "发送失败" });
+  back("/notifications", { ok: "通知已保存" });
+}
+
+export async function revokeSystemNotification(form: FormData) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_revoke_system_notification", { p_id: Number(str(form, "id")) });
+  if (error) back("/notifications", { error: error.message || "撤回失败" });
+  back("/notifications", { ok: "已撤回" });
+}

@@ -4,13 +4,17 @@ import { toggle } from "@/lib/forum-actions";
 import { Avatar } from "./avatar";
 
 /** 作者头像 + 名字；官方账号带「官方」认证标 */
-export function AuthorLine({ author, at, edited, size = 32, extra }: {
-  author: Author | null; at: string; edited?: boolean; size?: number; extra?: React.ReactNode;
+export function AuthorLine({ author, at, edited, size = 32, extra, link = true }: {
+  author: Author | null; at: string; edited?: boolean; size?: number; extra?: React.ReactNode; link?: boolean;
 }) {
   return (
     <div className="flex items-center gap-2 text-sm">
       <Avatar url={authorAvatar(author)} n={author?.default_avatar ?? 1} size={size} />
-      <span className="font-medium text-slate-800">{author?.name ?? "已注销用户"}</span>
+      {link && author?.type === "user" && author.player_code && author.name !== "已注销用户" ? (
+        <a href={`/u/${author.player_code}`} className="font-medium text-slate-800 hover:text-blue-600">{author.name}</a>
+      ) : (
+        <span className="font-medium text-slate-800">{author?.name ?? "已注销用户"}</span>
+      )}
       {author?.type === "official" && <span className="rounded bg-blue-600 px-1.5 text-xs text-white">官方</span>}
       {extra}
       <span className="ml-auto shrink-0 text-xs text-slate-400">{relativeTime(at)}{edited && " · 已编辑"}</span>
@@ -61,7 +65,7 @@ export function PostList({ posts, showGame }: { posts: PostItem[]; showGame: boo
       {posts.map((p) => (
         <li key={p.id}>
           <a href={`/posts/${p.id}`} className="block p-4 hover:bg-slate-50">
-            <AuthorLine author={p.author} at={p.created_at} size={28}
+            <AuthorLine author={p.author} at={p.created_at} size={28} link={false}
               extra={showGame ? <span className="truncate text-xs text-slate-400">· {p.game_name}</span> : null} />
             <h3 className="mt-2 font-semibold">
               <span className={`mr-1.5 rounded px-1.5 py-0.5 text-xs font-normal ${p.category === "announcement" ? "bg-red-50 text-red-600" : "bg-slate-100 text-slate-600"}`}>
