@@ -33,7 +33,10 @@ export default async function GamePage({ params, searchParams }: {
   if (!Number.isInteger(gameId)) notFound();
 
   const supabase = await createClient();
-  const { data: g } = await supabase.from("games").select("*").eq("id", gameId).neq("status", "deleted").maybeSingle();
+  const { data: g } = await supabase
+    .from("games")
+    // 不能用 select("*")：created_by 列没有开放读取权限，会让整条查询失败
+    .select("id, slug, name, summary, description, icon_media_id, cover_media_id, banner_media_ids, screenshot_media_ids, developer, publisher, version_info, android_url, ios_url, register_url, player_center_url, status, release_at, rating_sum, rating_count, post_count, updated_at").eq("id", gameId).neq("status", "deleted").maybeSingle();
   if (!g) notFound();
 
   const [{ data: groups }, { data: gameTags }, { data: official }, { data: featured }] = await Promise.all([
