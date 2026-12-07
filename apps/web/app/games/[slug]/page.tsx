@@ -1,10 +1,12 @@
 import { notFound } from "next/navigation";
-import { averageRating, ratingLabel } from "@qingyi/shared";
+import { averageRating, ratingLabel, POST_CATEGORIES, POST_SORTS, type PostSort } from "@qingyi/shared";
 import { createClient, getCurrentUser, publicUrl } from "@/lib/supabase/server";
 import { deleteMyReview } from "@/lib/game-actions";
 import { SiteShell } from "@/components/site-shell";
 import { Avatar } from "@/components/avatar";
 import { ReviewForm } from "@/components/review-form";
+import { PostFilters, PostList } from "@/components/forum-ui";
+import { listPosts, type PostItem } from "@/lib/forum";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function GamePage({ params, searchParams }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ tab?: string; after?: string }>;
+  searchParams: Promise<{ tab?: string; after?: string; sort?: string; cat?: string }>;
 }) {
   const { slug } = await params;
   const sp = await searchParams;
@@ -81,6 +83,16 @@ export default async function GamePage({ params, searchParams }: {
       mine = (m as ReviewRow | null) ?? null;
     }
   }
+
+  // 论坛（游标：sort_value|id）
+  const sort: PostSort = POST_SORTS.some((s) => s.key === sp.sort) ? (sp.sort as PostSort) : "hot";
+  const cat = POST_CATEGORIES.some((c) => c.key === sp.cat) ? sp.cat! : null;
+  let posts: PostItem[] = [];
+  let nextPosts: string | null = null;
+  if (tab === "forum") {
+    ({ posts, next: nextPosts } = await listPosts({ gameId: g.id, sort, category: cat, cursor: sp.after }));
+  }
+  const forumBase = `/games/${g.slug}?${new URLSearchParams({ tab: "forum", ...(sort !== "hot" && { sort }), ...(cat && { cat }) })}`;
 
   const buttons = [
     { href: g.android_url, label: "安卓下载", primary: true },
@@ -217,7 +229,22 @@ export default async function GamePage({ params, searchParams }: {
         )}
 
         {tab === "forum" && (
-          <p className="rounded-2xl bg-white py-16 text-center text-sm text-slate-400 ring-1 ring-slate-200">论坛即将开放。</p>
+          <div>
+            {!readOnly && (
+              <a href={user ? `/posts/new?game=${g.id}` : `/login?next=${encodeURIComponent(`/posts/new?game=${g.id}`)}`}
+                className="mb-3 block rounded-2xl bg-blue-600 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-700">
+                ✏️ 发帖
+              </a>
+            )}
+            <PostFilters base={`/games/${g.slug}?tab=forum`} sort={sort} category={cat} />
+            <PostList posts={posts} showGame={false} />
+            {nextPosts && (
+              <div className="mt-4 text-center">
+                <a href={`${forumBase}&after=${encodeURIComponent(nextPosts)}`}
+                  className="inline-block rounded-full bg-white px-6 py-2 text-sm text-slate-700 ring-1 ring-slate-200">下一页</a>
+              </div>
+            )}
+          </div>
         )}
       </div>
 
