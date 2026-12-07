@@ -2,6 +2,7 @@ import { SITE_NAME } from "@qingyi/shared";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { getUnreadCounts } from "@/lib/social";
 import { getChatUnread } from "@/lib/chat";
+import { createClient } from "@/lib/supabase/server";
 import { Avatar } from "./avatar";
 import { SearchBox } from "./search-box";
 
@@ -16,10 +17,13 @@ const NAV = [
 /** 前台页面外框：顶部（logo、搜索、头像）+ 手机底部五项导航 */
 export async function SiteShell({ active, search = "", children }: { active: string; search?: string; children: React.ReactNode }) {
   const user = await getCurrentUser();
-  const [unread, chat] = user?.profile ? await Promise.all([getUnreadCounts(), getChatUnread()]) : [null, null];
+  const [unread, chat, support] = user?.profile
+    ? await Promise.all([getUnreadCounts(), getChatUnread(), supportUnread()])
+    : [null, null, 0];
   const badge = (unread ? unread.reply + unread.like + unread.friend + unread.system : 0) + (chat ? chat.direct + chat.groups : 0);
-  const dot = (href: string) => href === "/messages" && badge > 0 && (
-    <span className="absolute -right-1.5 -top-1 min-w-4 rounded-full bg-red-500 px-1 text-center text-[10px] leading-4 text-white">{badge > 99 ? "99+" : badge}</span>
+  const count = (href: string) => (href === "/messages" ? badge : href === "/support" ? support : 0);
+  const dot = (href: string) => count(href) > 0 && (
+    <span className="absolute -right-1.5 -top-1 min-w-4 rounded-full bg-red-500 px-1 text-center text-[10px] leading-4 text-white">{count(href) > 99 ? "99+" : count(href)}</span>
   );
   return (
     <div className="min-h-screen bg-slate-50 pb-20 text-slate-900 md:pb-0">
@@ -55,4 +59,10 @@ export async function SiteShell({ active, search = "", children }: { active: str
       </nav>
     </div>
   );
+}
+
+async function supportUnread(): Promise<number> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("support_unread");
+  return typeof data === "number" ? data : 0;
 }

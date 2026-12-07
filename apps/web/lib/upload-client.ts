@@ -11,7 +11,12 @@ export function uploadChatImage(file: File) {
   return uploadImage(file, "chat");
 }
 
-async function uploadImage(file: File, purpose: "post" | "chat"): Promise<{ id: string; url: string }> {
+/** 客服图片：私有桶，显示走 /api/support-media/<id> */
+export function uploadSupportImage(file: File) {
+  return uploadImage(file, "support");
+}
+
+async function uploadImage(file: File, purpose: "post" | "chat" | "support"): Promise<{ id: string; url: string }> {
   const { main } = await compressImage(file);
   const blob = main instanceof File ? main : main.blob;
   const type = main instanceof File ? main.type : "image/webp";
