@@ -7,6 +7,7 @@ const NAV = [
   { href: "/tags", label: "标签" },
   { href: "/posts", label: "帖子" },
   { href: "/reports", label: "举报" },
+  { href: "/notifications", label: "通知" },
 ];
 
 /** 后台页面外框：顶部导航 + 管理员信息 */

@@ -23,7 +23,10 @@ export default async function MePage() {
         </div>
       </div>
       <div className="mt-4 divide-y divide-slate-100 rounded-2xl bg-white ring-1 ring-slate-200">
-        <a href="/settings" className="block px-5 py-3 text-sm hover:bg-slate-50">编辑资料</a>
+        <a href={`/u/${p.player_code}`} className="block px-5 py-3 text-sm hover:bg-slate-50">我的主页</a>
+        <a href={`/u/${p.player_code}/following`} className="block px-5 py-3 text-sm hover:bg-slate-50">关注 / 粉丝 / 好友</a>
+        <a href={`/u/${p.player_code}/blocked`} className="block px-5 py-3 text-sm hover:bg-slate-50">拉黑名单</a>
+        <a href="/settings" className="block px-5 py-3 text-sm hover:bg-slate-50">编辑资料、隐私与通知</a>
         <form action={signOut}><button className="w-full px-5 py-3 text-left text-sm text-red-600 hover:bg-slate-50">退出登录</button></form>
       </div>
     </SiteShell>
