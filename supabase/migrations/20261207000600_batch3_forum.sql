@@ -407,7 +407,7 @@ $$;
 create function public.get_post(p_id bigint)
 returns table (
   id bigint, game_id bigint, game_name text, game_slug text, game_icon_key text, game_status text,
-  category text, title text, body text, image_keys text[], author jsonb,
+  category text, title text, body text, image_keys text[], media_ids uuid[], author jsonb,
   like_count integer, comment_count integer, favorite_count integer,
   created_at timestamptz, edited_at timestamptz, is_deleted boolean,
   liked boolean, favorited boolean, is_mine boolean)
@@ -418,6 +418,8 @@ as $$
          case when p.deleted_at is null then array(
            select m.object_key from public.post_media pm join public.media m on m.id = pm.media_id
             where pm.post_id = p.id order by pm.sort) else '{}' end,
+         case when p.deleted_at is null then array(
+           select pm.media_id from public.post_media pm where pm.post_id = p.id order by pm.sort) else '{}' end,
          private.author_json(p.author_user_id, p.official_account_id),
          p.like_count, p.comment_count, p.favorite_count, p.created_at, p.edited_at, p.deleted_at is not null,
          exists (select 1 from public.post_likes l where l.post_id = p.id and l.user_id = auth.uid()),

@@ -5,3 +5,4 @@ export const SITE_NAME = "青衣游戏";
 export * from "./uploads";
 export * from "./profile";
 export * from "./games";
+export * from "./forum";
