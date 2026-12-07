@@ -44,6 +44,9 @@ export default defineConfig({
       TURNSTILE_SITE_KEY: bindings.text("0x4AAAAAAGi8mk1sPFOdSfJG"),
       SUPABASE_PUBLISHABLE_KEY: bindings.text("sb_publishable_y17QK3bIc-eSd1XleVvWaw_Ach3QvpN"),
       R2_PRIVATE_BUCKET: bindings.text("qingyi-private"),
+      // Cloudflare Web Analytics 的 token（公开值）。Cloudflare 后台 → Web Analytics → 添加站点后复制。
+      // 空字符串 = 不加载统计脚本。
+      CF_ANALYTICS_TOKEN: bindings.text(""),
     },
   }),
 });

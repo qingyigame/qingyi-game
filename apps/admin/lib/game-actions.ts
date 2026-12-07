@@ -57,6 +57,7 @@ export async function updateGame(form: FormData) {
     version_info: str(form, "version_info"),
     android_url: str(form, "android_url"),
     ios_url: str(form, "ios_url"),
+    pc_url: str(form, "pc_url"),
     register_url: str(form, "register_url"),
     player_center_url: str(form, "player_center_url"),
     release_at: fromBeijingInput(form.get("release_at")) ?? "",

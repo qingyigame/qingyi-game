@@ -101,6 +101,8 @@ pnpm deploy:web
 pnpm deploy:admin
 ```
 
+访问统计：在 Cloudflare 后台 → Web Analytics 添加站点，复制 token，填到 `apps/web/cloudflare.config.ts` 的 `CF_ANALYTICS_TOKEN`，再部署前台。
+
 两个 Worker 都配置了区域提示 `aws:ap-southeast-1`（靠近 Supabase）并开启了 Workers Logs 和 Traces。
 
 ## 管理员账号
