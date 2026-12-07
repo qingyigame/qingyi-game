@@ -74,3 +74,15 @@ export function relativeTime(iso: string, now: number = Date.now()): string {
   const thisYear = new Date(now + 8 * 3600_000).toISOString().slice(0, 4);
   return d.slice(0, 4) === thisYear ? d.slice(5, 10) : d.slice(0, 10);
 }
+
+export function reportReasonLabel(r: string): string {
+  return REPORT_REASONS.find((x) => x.key === r)?.label ?? r;
+}
+
+export const PENALTY_TYPES: { key: string; label: string; needsEnd: boolean }[] = [
+  { key: "warning", label: "警告", needsEnd: false },
+  { key: "content_removed", label: "删除内容（记一次）", needsEnd: false },
+  { key: "mute", label: "禁言", needsEnd: true },
+  { key: "temp_ban", label: "临时封禁", needsEnd: true },
+  { key: "perm_ban", label: "永久封禁", needsEnd: false },
+];

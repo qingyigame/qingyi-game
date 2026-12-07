@@ -5,6 +5,8 @@ const NAV = [
   { href: "/", label: "首页" },
   { href: "/games", label: "游戏" },
   { href: "/tags", label: "标签" },
+  { href: "/posts", label: "帖子" },
+  { href: "/reports", label: "举报" },
 ];
 
 /** 后台页面外框：顶部导航 + 管理员信息 */
