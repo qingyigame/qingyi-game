@@ -2,6 +2,7 @@
 
 ## 未发布
 
+- 游戏详情页换回旧版（2026-12-10 站长决定）：`/games/<slug>` 恢复宣传图、评分、介绍、截图、评价和论坛标签页、底部下载按钮；底部按钮新增「PC 下载」，点击照样记进 `game_link_clicks`，后台「按钮点击数」能看到。后台公告管理、PC 链接和数据库都保留；游戏公告目前前台不显示。一屏专属页的组件留在 `apps/web/components/game-landing/`，以后可以换回。
 - 游戏专属页（试运营，设计文档 `docs/superpowers/specs/2026-12-07-game-landing-page-design.md`）：`/games/<slug>` 改成一屏全屏页（游戏封面做背景、图标、游戏名、标签、下载按钮、注册和玩家中心、版本和上架日期），不再显示评分、评价、论坛、介绍、截图（数据和代码保留）；下载按钮按玩家设备排序（安卓 / iPhone / 电脑，iPad 按电脑），没填的不显示；已下架游戏只显示「这款游戏已下架」；顶部一行轮播公告和「公告」抽屉（电脑左右两栏，手机列表 → 正文）。迁移 11：`games.pc_url`、按钮点击记录表 `game_link_clicks`（不记 IP 和用户，前台只能经 `record_game_click` 写已上架游戏）、后台统计 `admin_game_click_stats`；附测试 `supabase/tests/game_landing_test.sql`。首页活动轮播只显示不属于任何游戏的活动。可选接入 Cloudflare Web Analytics（`CF_ANALYTICS_TOKEN`）。
 - 管理后台：游戏编辑页加「PC 下载」链接、「按钮点击数」（总数和最近 7 天）、「公告」入口；新页面 `/games/<id>/notices` 管理游戏公告（新建、编辑、显示开关、开始结束时间、排序、删除）。
 - 共享包加了第一批单元测试（`pnpm test`，Node 自带测试运行器）。

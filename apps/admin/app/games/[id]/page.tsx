@@ -117,7 +117,7 @@ export default async function GamePage({ params, searchParams }: {
         </Card>
 
         <Card title="下载与链接">
-          <p className="mb-4 text-sm text-slate-500">对应游戏专属页的按钮；不填的按钮不显示。</p>
+          <p className="mb-4 text-sm text-slate-500">对应游戏详情页底部的按钮；不填的按钮不显示。</p>
           <div className="grid gap-x-6 sm:grid-cols-2">
             <Input label="安卓下载" name="android_url" type="url" defaultValue={g.android_url ?? ""} placeholder="https://" />
             <Input label="iOS 下载" name="ios_url" type="url" defaultValue={g.ios_url ?? ""} placeholder="https://" />
@@ -171,11 +171,11 @@ export default async function GamePage({ params, searchParams }: {
               ))}
             </tbody>
           </table>
-          <p className="mt-3 text-xs text-slate-500">玩家在游戏专属页点按钮的次数，不去重。页面访问量在 Cloudflare Web Analytics 里看。</p>
+          <p className="mt-3 text-xs text-slate-500">玩家在游戏详情页点底部按钮的次数，不去重。页面访问量在 Cloudflare Web Analytics 里看。</p>
         </Card>
 
         <Card title="公告">
-          <p className="mb-4 text-sm text-slate-500">显示在游戏专属页顶部和「公告」抽屉里。共 {noticeCount ?? 0} 条（含隐藏的）。</p>
+          <p className="mb-4 text-sm text-slate-500">目前前台不显示（游戏详情页已换回旧版），先在这里保存。共 {noticeCount ?? 0} 条（含隐藏的）。</p>
           <a href={`/games/${g.id}/notices`} className="inline-block rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">
             管理公告
           </a>
