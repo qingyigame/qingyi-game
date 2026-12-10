@@ -9,6 +9,7 @@ import { ReviewForm } from "@/components/review-form";
 import { PostFilters, PostList } from "@/components/forum-ui";
 import { listPosts, type PostItem } from "@/lib/forum";
 import { TrackedLink } from "@/components/game-landing/tracked-link";
+import { CopyCode } from "@/components/copy-code";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,11 @@ function fmtDate(iso: string) {
   return new Date(new Date(iso).getTime() + 8 * 3600_000).toISOString().slice(0, 10);
 }
 
+/** 北京时间 YYYY-MM-DD HH:mm */
+function fmtDateTime(iso: string) {
+  return new Date(new Date(iso).getTime() + 8 * 3600_000).toISOString().slice(0, 16).replace("T", " ");
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const supabase = await createClient();
@@ -38,19 +44,23 @@ export default async function GamePage({ params, searchParams }: {
 }) {
   const { slug } = await params;
   const sp = await searchParams;
-  const tab = sp.tab === "reviews" || sp.tab === "forum" ? sp.tab : "detail";
+  const tab = sp.tab === "reviews" || sp.tab === "forum" || sp.tab === "codes" ? sp.tab : "detail";
   const supabase = await createClient();
   const { data: g } = await supabase.from("games").select(GAME_COLS).eq("slug", slug).maybeSingle();
   if (!g || (g.status !== "published" && g.status !== "unpublished")) notFound();
   const readOnly = g.status === "unpublished";
 
   const ids = [g.icon_media_id, g.cover_media_id, ...g.banner_media_ids, ...g.screenshot_media_ids].filter(Boolean) as string[];
-  const [{ data: media }, { data: tags }, user, { data: official }] = await Promise.all([
+  const [{ data: media }, { data: tags }, user, { data: official }, { data: codeRows }] = await Promise.all([
     ids.length ? supabase.from("media").select("id, object_key").in("id", ids) : Promise.resolve({ data: [] as { id: string; object_key: string }[] }),
     supabase.from("game_tags").select("tags(name, is_active, sort)").eq("game_id", g.id),
     getCurrentUser(),
     supabase.from("official_accounts").select("id, name").eq("game_id", g.id).maybeSingle(),
+    // 兑换码：数据库只放行可用的码（上架、未删、未过期、游戏已上架）；快过期的在前，长期有效的在后
+    supabase.from("redeem_codes").select("id, code, reward, expires_at").eq("game_id", g.id)
+      .order("expires_at", { ascending: true, nullsFirst: false }).order("id", { ascending: false }),
   ]);
+  const codes = codeRows ?? [];
   const url = new Map((media ?? []).map((m) => [m.id, publicUrl(m.object_key)]));
   const banners = (g.banner_media_ids as string[]).map((i) => url.get(i)).filter(Boolean) as string[];
   const shots = (g.screenshot_media_ids as string[]).map((i) => url.get(i)).filter(Boolean) as string[];
@@ -112,6 +122,7 @@ export default async function GamePage({ params, searchParams }: {
     { key: "detail", label: "详情" },
     { key: "reviews", label: `评价${g.rating_count ? ` ${g.rating_count}` : ""}` },
     { key: "forum", label: "论坛" },
+    { key: "codes", label: `兑换码${codes.length ? ` ${codes.length}` : ""}` },
   ];
 
   return (
@@ -238,6 +249,21 @@ export default async function GamePage({ params, searchParams }: {
               </div>
             )}
           </div>
+        )}
+
+        {tab === "codes" && (
+          <ul className="divide-y divide-slate-100 rounded-2xl bg-white ring-1 ring-slate-200">
+            {codes.map((c) => (
+              <li key={c.id} className="p-4">
+                <CopyCode code={c.code} />
+                <div className="mt-1 flex flex-wrap gap-x-3 text-sm">
+                  {c.reward && <span className="text-slate-700">{c.reward}</span>}
+                  <span className="text-slate-400">{c.expires_at ? `有效期至 ${fmtDateTime(c.expires_at)}` : "长期有效"}</span>
+                </div>
+              </li>
+            ))}
+            {!codes.length && <li className="p-10 text-center text-sm text-slate-400">暂时没有可用的兑换码</li>}
+          </ul>
         )}
 
         {tab === "forum" && (

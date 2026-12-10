@@ -5,6 +5,7 @@ import { SupportPresence } from "./support-presence";
 const NAV = [
   { href: "/", label: "首页" },
   { href: "/games", label: "游戏" },
+  { href: "/codes", label: "兑换码" },
   { href: "/tags", label: "标签" },
   { href: "/posts", label: "帖子" },
   { href: "/reports", label: "举报" },
