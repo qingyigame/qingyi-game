@@ -32,6 +32,7 @@ function authError(message: string): string {
   if (m.includes("invalid login credentials")) return "邮箱或密码不正确";
   if (m.includes("email not confirmed")) return "邮箱还没验证，请先点击验证邮件里的链接";
   if (m.includes("rate limit") || m.includes("too many")) return "操作太频繁，请稍后再试";
+  if (m.includes("already registered")) return "这个邮箱已经注册过了，请直接登录";
   if (m.includes("password")) return `密码不符合要求（至少 ${PASSWORD_MIN} 位）`;
   if (m.includes("email")) return "邮箱格式不正确";
   return "出错了，请稍后再试";
@@ -44,12 +45,14 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   if (password !== form.get("password2")) return { error: "两次输入的密码不一致" };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: { emailRedirectTo: `${await siteOrigin()}/auth/callback?next=/onboarding`, captchaToken: captcha(form) },
   });
   if (error) return { error: authError(error.message) };
+  // Supabase 后台关掉「确认邮箱」时注册直接登录，不发邮件，直接去填资料
+  if (data.session) redirect("/onboarding");
   redirect(`/register/check-email?email=${encodeURIComponent(email)}`);
 }
 
