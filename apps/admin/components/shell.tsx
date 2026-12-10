@@ -6,6 +6,7 @@ const NAV = [
   { href: "/", label: "首页" },
   { href: "/games", label: "游戏" },
   { href: "/codes", label: "兑换码" },
+  { href: "/ops", label: "运营后台" },
   { href: "/tags", label: "标签" },
   { href: "/posts", label: "帖子" },
   { href: "/reports", label: "举报" },
