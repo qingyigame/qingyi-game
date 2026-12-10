@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import type { ClickEvent } from "@qingyi/shared";
 
 /** 注册必须填邀请码的游戏：点「注册」先弹窗提醒，一键复制邀请码后再去注册 */
@@ -25,7 +26,8 @@ export function InviteRegisterButton({ href, code, gameId, device, className }: 
   return (
     <>
       <button type="button" onClick={() => { setCopied(false); setOpen(true); }} className={className}>注册</button>
-      {open && (
+      {/* 挂到 body 上：底部按钮栏有毛玻璃效果，弹窗放在里面会被困在栏里 */}
+      {open && createPortal(
         <div role="dialog" aria-modal="true" aria-labelledby="invite-title" onClick={() => setOpen(false)}
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center">
           <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm rounded-2xl bg-white p-5 text-center shadow-xl">
@@ -42,7 +44,8 @@ export function InviteRegisterButton({ href, code, gameId, device, className }: 
             </div>
             <button type="button" onClick={() => setOpen(false)} className="mt-3 text-xs text-slate-400 hover:text-slate-600">关闭</button>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
