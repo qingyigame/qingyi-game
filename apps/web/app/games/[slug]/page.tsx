@@ -257,7 +257,7 @@ export default async function GamePage({ params, searchParams }: {
               <li key={c.id} className="p-4">
                 <CopyCode code={c.code} />
                 <div className="mt-1 flex flex-wrap gap-x-3 text-sm">
-                  {c.reward && <span className="text-slate-700">{c.reward}</span>}
+                  {c.reward && <span className="whitespace-pre-line text-slate-700">{c.reward}</span>}
                   <span className="text-slate-400">{c.expires_at ? `有效期至 ${fmtDateTime(c.expires_at)}` : "长期有效"}</span>
                 </div>
               </li>

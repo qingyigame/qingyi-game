@@ -68,7 +68,7 @@ export default async function CodesPage({ searchParams }: { searchParams: Promis
           </label>
           <div className="grid gap-x-6 sm:grid-cols-3">
             <Input label="兑换码（≤ 100 字）" name="code" defaultValue={editing?.code ?? ""} maxLength={100} required />
-            <Input label="奖励说明（可不填，≤ 100 字）" name="reward" defaultValue={editing?.reward ?? ""} maxLength={100} placeholder="例如：钻石 ×100" />
+            <Input label="奖励说明（可不填，≤ 500 字）" name="reward" defaultValue={editing?.reward ?? ""} maxLength={500} placeholder="例如：钻石 ×100" />
             <Input label="有效期至（北京时间，不填 = 长期有效）" name="expires_at" type="datetime-local" defaultValue={toBeijingInput(editing?.expires_at)} />
           </div>
           <label className="mb-4 flex items-center gap-2 text-sm text-slate-700">
