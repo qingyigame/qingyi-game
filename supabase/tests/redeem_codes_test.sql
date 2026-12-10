@@ -47,8 +47,9 @@ select t.fails(format($$select public.admin_save_redeem_code(null, '{"game_id":%
 select public.admin_save_redeem_code(null, jsonb_build_object('game_id', t.v('o'), 'code', 'QINGYI2026', 'is_visible', true));
 select t.fails(format($$select public.admin_save_redeem_code(null, '{"game_id":%s,"code":"%s"}')$$, t.v('g'), repeat('a', 101)), '码超过 100 字');
 select t.fails(format($$select public.admin_save_redeem_code(null, '{"game_id":%s,"code":"  "}')$$, t.v('g')), '码不能为空');
-select t.fails(format($$select public.admin_save_redeem_code(null, '{"game_id":%s,"code":"R","reward":"%s"}')$$, t.v('g'), repeat('a', 101)),
-  '奖励说明超过 100 字');
+select t.fails(format($$select public.admin_save_redeem_code(null, '{"game_id":%s,"code":"R","reward":"%s"}')$$, t.v('g'), repeat('a', 501)),
+  '奖励说明超过 500 字');
+select public.admin_save_redeem_code(null, jsonb_build_object('game_id', t.v('o'), 'code', 'LONG', 'reward', repeat('奖', 500)));
 select t.fails($$select public.admin_save_redeem_code(null, '{"game_id":999999,"code":"X"}')$$, '游戏不存在');
 select t.fails($$select public.admin_save_redeem_code(999999, '{"game_id":1,"code":"X"}')$$, '修改不存在的码');
 insert into t.ids values ('c_old', public.admin_save_redeem_code(null, jsonb_build_object(
