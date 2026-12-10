@@ -36,7 +36,7 @@ export default async function GamePage({ params, searchParams }: {
   const { data: g } = await supabase
     .from("games")
     // 不能用 select("*")：created_by 列没有开放读取权限，会让整条查询失败
-    .select("id, slug, name, summary, description, icon_media_id, cover_media_id, banner_media_ids, screenshot_media_ids, developer, publisher, version_info, android_url, ios_url, pc_url, register_url, player_center_url, status, release_at, rating_sum, rating_count, post_count, updated_at").eq("id", gameId).neq("status", "deleted").maybeSingle();
+    .select("id, slug, name, summary, description, icon_media_id, cover_media_id, banner_media_ids, screenshot_media_ids, developer, publisher, version_info, android_url, ios_url, pc_url, register_url, register_invite_code, player_center_url, status, release_at, rating_sum, rating_count, post_count, updated_at").eq("id", gameId).neq("status", "deleted").maybeSingle();
   if (!g) notFound();
 
   const [{ data: groups }, { data: gameTags }, { data: official }, { data: featured }, { data: clicks }, { count: noticeCount }] = await Promise.all([
@@ -123,6 +123,8 @@ export default async function GamePage({ params, searchParams }: {
             <Input label="iOS 下载" name="ios_url" type="url" defaultValue={g.ios_url ?? ""} placeholder="https://" />
             <Input label="PC 下载" name="pc_url" type="url" defaultValue={g.pc_url ?? ""} placeholder="https://" />
             <Input label="注册账号" name="register_url" type="url" defaultValue={g.register_url ?? ""} placeholder="https://" />
+            <Input label="注册邀请码（可不填）" name="register_invite_code" defaultValue={g.register_invite_code ?? ""} maxLength={50}
+              hint="填了的话，玩家点「注册」会先弹窗提醒填写这个邀请码，并能一键复制" />
             <Input label="玩家中心" name="player_center_url" type="url" defaultValue={g.player_center_url ?? ""} placeholder="https://" />
           </div>
         </Card>

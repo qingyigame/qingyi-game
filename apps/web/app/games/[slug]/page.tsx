@@ -9,12 +9,13 @@ import { ReviewForm } from "@/components/review-form";
 import { PostFilters, PostList } from "@/components/forum-ui";
 import { listPosts, type PostItem } from "@/lib/forum";
 import { TrackedLink } from "@/components/game-landing/tracked-link";
+import { InviteRegisterButton } from "@/components/game-landing/invite-register";
 import { CopyCode } from "@/components/copy-code";
 
 export const dynamic = "force-dynamic";
 
 const GAME_COLS =
-  "id, slug, name, summary, description, icon_media_id, cover_media_id, banner_media_ids, screenshot_media_ids, developer, publisher, version_info, android_url, ios_url, pc_url, register_url, player_center_url, status, release_at, rating_sum, rating_count";
+  "id, slug, name, summary, description, icon_media_id, cover_media_id, banner_media_ids, screenshot_media_ids, developer, publisher, version_info, android_url, ios_url, pc_url, register_url, register_invite_code, player_center_url, status, release_at, rating_sum, rating_count";
 
 type ReviewRow = {
   id: number; user_id: string; rating: number; content: string; created_at: string; updated_at: string;
@@ -289,7 +290,10 @@ export default async function GamePage({ params, searchParams }: {
       {buttons.length > 0 && (
         <div className="fixed inset-x-0 bottom-14 z-10 border-t border-slate-200 bg-white/95 backdrop-blur md:bottom-0">
           <div className="mx-auto flex max-w-6xl gap-2 px-4 py-2">
-            {buttons.map((b) => (
+            {buttons.map((b) => b.button === "register" && g.register_invite_code ? (
+              <InviteRegisterButton key={b.label} href={b.href!} code={g.register_invite_code} gameId={g.id} device={clickDevice}
+                className="flex-1 rounded-lg bg-slate-100 py-2 text-center text-sm font-medium text-slate-700 hover:bg-slate-200" />
+            ) : (
               <TrackedLink key={b.label} href={b.href!} gameId={g.id} button={b.button} device={clickDevice}
                 className={`flex-1 rounded-lg py-2 text-center text-sm font-medium ${b.primary ? "bg-blue-600 text-white hover:bg-blue-700" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>
                 {b.label}
