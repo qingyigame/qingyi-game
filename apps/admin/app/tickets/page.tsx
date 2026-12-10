@@ -1,3 +1,4 @@
+import { AutoRefresh } from "@/components/auto-refresh";
 import { createClient, requireAdmin } from "@/lib/supabase";
 import { formatBeijing } from "@/lib/time";
 import { TICKET_STATUS_COLOR, TICKET_STATUS_LABEL, type Brief, type TicketStatus } from "@/lib/support";
@@ -29,6 +30,8 @@ export default async function TicketsPage({ searchParams }: { searchParams: Prom
 
   return (
     <Shell me={me} active="/tickets">
+      {/* 玩家新提交的工单不用手动刷新也能看到 */}
+      <AutoRefresh seconds={10} />
       <h1 className="mb-2 text-2xl font-semibold">工单</h1>
       <p className="mb-4 text-sm text-slate-500">客服不在线时的留言会自动建工单。点一行进入对应会话处理。</p>
       <Notice ok={sp.ok} error={sp.error ?? error?.message} />

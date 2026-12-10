@@ -6,7 +6,6 @@ import { getUnreadCounts } from "@/lib/social";
 import { respondFriendRequest } from "@/lib/social-actions";
 import { respondGroupInvitation } from "@/lib/chat-actions";
 import { briefAvatar, getChatUnread, listChats } from "@/lib/chat";
-import { Realtime } from "@/components/realtime";
 import { SiteShell } from "@/components/site-shell";
 import { Avatar } from "@/components/avatar";
 
@@ -84,7 +83,6 @@ export default async function Messages({ searchParams }: {
 
   return (
     <SiteShell active="/messages">
-      <Realtime events={["dm", "group", "notify"]} />
       <div className="mx-auto max-w-2xl">
         {sp.error && <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{sp.error}</p>}
         {sp.ok && <p className="mb-3 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">{sp.ok}</p>}

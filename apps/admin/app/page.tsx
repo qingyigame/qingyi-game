@@ -1,3 +1,4 @@
+import { AutoRefresh } from "@/components/auto-refresh";
 import { requireAdmin, createClient } from "@/lib/supabase";
 import { Shell } from "@/components/shell";
 
@@ -26,6 +27,8 @@ export default async function AdminHome() {
   ];
   return (
     <Shell me={me} active="/">
+      {/* 玩家新提交的工单不用手动刷新也能看到 */}
+      <AutoRefresh seconds={10} />
       <h1 className="text-2xl font-semibold">欢迎，{me.displayName}</h1>
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
         {stats.map((s) => (
