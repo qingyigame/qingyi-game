@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { env } from "cloudflare:workers";
 import "./globals.css";
+import { UpdateNotice } from "@/components/update-notice";
 
 export const metadata: Metadata = {
   title: "青衣游戏",
@@ -14,6 +15,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="zh-CN">
       <body>
         {children}
+        <UpdateNotice />
         {analyticsToken && (
           <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
             data-cf-beacon={JSON.stringify({ token: analyticsToken })} />

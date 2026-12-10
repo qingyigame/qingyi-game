@@ -5,6 +5,7 @@ import { getChatUnread } from "@/lib/chat";
 import { createClient } from "@/lib/supabase/server";
 import { Avatar } from "./avatar";
 import { SearchBox } from "./search-box";
+import { Realtime } from "./realtime";
 
 const NAV = [
   { href: "/", label: "找游戏", icon: "🎮" },
@@ -27,6 +28,8 @@ export async function SiteShell({ active, search = "", children }: { active: str
   );
   return (
     <div className="min-h-screen bg-slate-50 pb-20 text-slate-900 md:pb-0">
+      {/* 登录玩家在任何页面都实时收私信、群聊、通知、客服回复，红点马上更新 */}
+      {user?.profile && <Realtime events={["notify", "dm", "group", "support"]} />}
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2.5">
           <a href="/" className="shrink-0 text-lg font-bold text-blue-600">{SITE_NAME}</a>

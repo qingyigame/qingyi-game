@@ -6,7 +6,6 @@ import { SiteShell } from "@/components/site-shell";
 import { Avatar } from "@/components/avatar";
 import { ChatView } from "@/components/chat-view";
 import { ChatComposer } from "@/components/chat-composer";
-import { Realtime } from "@/components/realtime";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "私信 - 青衣游戏" };
@@ -32,7 +31,6 @@ export default async function DmPage({ params, searchParams }: {
 
   return (
     <SiteShell active="/messages">
-      <Realtime events={["dm"]} />
       <div className="mx-auto flex h-[calc(100dvh-9.5rem)] max-w-2xl flex-col overflow-hidden rounded-2xl ring-1 ring-slate-200 md:h-[calc(100dvh-7rem)]">
         <div className="flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-2.5">
           <a href="/messages" className="text-slate-400">←</a>

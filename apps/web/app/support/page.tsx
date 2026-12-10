@@ -1,6 +1,5 @@
 import { relativeTime } from "@qingyi/shared";
 import { SiteShell } from "@/components/site-shell";
-import { Realtime } from "@/components/realtime";
 import { SupportView } from "@/components/support-view";
 import { SupportComposer } from "@/components/support-composer";
 import { SupportPoller } from "@/components/support-poller";
@@ -52,7 +51,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
 
   return (
     <SiteShell active="/support">
-      {mode === "user" ? <Realtime events={["support"]} /> : <SupportPoller last={last} />}
+      {mode !== "user" && <SupportPoller last={last} />}
       <div className="mx-auto max-w-2xl space-y-3">
         {loggedIn && mode === "user" && guestToken && (
           <div className="flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200">
